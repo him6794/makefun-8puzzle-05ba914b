@@ -30,11 +30,11 @@ def main():
         append = out.append
         table = _TABLE
         for tok in tokens[1:1 + t]:
-            s = tok.decode()
-            if len(s) != 9:
+            if len(tok) != 9:
                 append("-1")
                 continue
-            v = table[_rank([int(c) for c in s])]
+            # tok is bytes: iterating yields ints 48..57, subtract '0'.
+            v = table[_rank(b - 48 for b in tok)]
             append(str(v) if v != 255 else "-1")
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / (in_path.stem + ".out")).write_text("\n".join(out) + "\n")
