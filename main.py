@@ -10,18 +10,17 @@ _NEIGH = {0: (1, 3), 1: (0, 2, 4), 2: (1, 5), 3: (0, 4, 6), 4: (1, 3, 5, 7),
 def _build_dist():
     """BFS from the goal over all 181,440 reachable boards (~0.3s)."""
     dist = {_GOAL: 0}
-    queue = deque([_GOAL])
+    queue = deque([(_GOAL, 8)])
     while queue:
-        state = queue.popleft()
-        d = dist[state]
-        zero = state.index(0)
+        state, zero = queue.popleft()
+        d = dist[state] + 1
         for nb in _NEIGH[zero]:
             lst = bytearray(state)
             lst[zero], lst[nb] = lst[nb], lst[zero]
             nxt = bytes(lst)
             if nxt not in dist:
-                dist[nxt] = d + 1
-                queue.append(nxt)
+                dist[nxt] = d
+                queue.append((nxt, nb))
     return dist
 
 
