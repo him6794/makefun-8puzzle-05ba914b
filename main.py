@@ -1,13 +1,14 @@
-import os
+import base64
+import sys
+import zlib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from distdata import DATA  # noqa: E402
 
 _FACT = (40320, 5040, 720, 120, 24, 6, 2, 1, 1)  # FACT[8-i] for i=0..8
 
-def _load_table():
-    here = Path(os.environ.get("MAKEFUN_BOT_DIR") or Path(__file__).resolve().parent)
-    return (here / "table.bin").read_bytes()
-
-_TABLE = _load_table()
+_TABLE = zlib.decompress(base64.b64decode(DATA))
 
 def _rank(digits):
     r = 0
