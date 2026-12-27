@@ -26,10 +26,9 @@ def _build_dist():
     while queue:
         state, zero = queue.popleft()
         d = dist[state] + 1
-        z_digit = (state // _POW9[zero]) % 9
         for nb in _NEIGH[zero]:
             n_digit = (state // _POW9[nb]) % 9
-            nxt = state + (n_digit - z_digit) * _POW9[zero] + (z_digit - n_digit) * _POW9[nb]
+            nxt = state + n_digit * _POW9[zero] - n_digit * _POW9[nb]
             if nxt not in dist:
                 dist[nxt] = d
                 queue.append((nxt, nb))
