@@ -8,7 +8,7 @@ _NEIGH = {0: (1, 3), 1: (0, 2, 4), 2: (1, 5), 3: (0, 4, 6), 4: (1, 3, 5, 7),
 
 
 _POW9 = [9 ** i for i in range(9)]
-_ND = {z: tuple((nb, _POW9[z] - _POW9[nb]) for nb in nbs) for z, nbs in _NEIGH.items()}
+_ND = {z: tuple((nb, _POW9[z] - _POW9[nb], _POW9[nb]) for nb in nbs) for z, nbs in _NEIGH.items()}
 
 def _pack(tok):
     code = 0
@@ -28,8 +28,8 @@ def _build_dist():
     while queue:
         state, zero, d0 = queue.popleft()
         d = d0 + 1
-        for nb, delta in _nd[zero]:
-            n_digit = (state // _POW9[nb]) % 9
+        for nb, delta, pw in _nd[zero]:
+            n_digit = (state // pw) % 9
             nxt = state + n_digit * delta
             if nxt not in dist:
                 dist[nxt] = d
