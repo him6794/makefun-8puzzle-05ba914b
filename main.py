@@ -23,17 +23,19 @@ def _build_dist():
     for i, b in enumerate(_GOAL):
         goal_int += b * _POW9[i]
     dist = {goal_int: 0}
-    queue = deque([(goal_int, 8, 0)])
+    queue = deque([(goal_int, 8)])
     _nd = _ND
+    d = 0
     while queue:
-        state, zero, d0 = queue.popleft()
-        d = d0 + 1
-        for nb, delta, pw in _nd[zero]:
-            n_digit = (state // pw) % 9
-            nxt = state + n_digit * delta
-            if nxt not in dist:
-                dist[nxt] = d
-                queue.append((nxt, nb, d))
+        for _ in range(len(queue)):
+            state, zero = queue.popleft()
+            for nb, delta, pw in _nd[zero]:
+                n_digit = (state // pw) % 9
+                nxt = state + n_digit * delta
+                if nxt not in dist:
+                    dist[nxt] = d + 1
+                    queue.append((nxt, nb))
+        d += 1
     return dist
 
 
