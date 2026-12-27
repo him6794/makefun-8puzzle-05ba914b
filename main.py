@@ -7,17 +7,29 @@ _NEIGH = {0: (1, 3), 1: (0, 2, 4), 2: (1, 5), 3: (0, 4, 6), 4: (1, 3, 5, 7),
           5: (2, 4, 8), 6: (3, 7), 7: (4, 6, 8), 8: (5, 7)}
 
 
+_POW9 = [9 ** i for i in range(9)]
+
+def _pack(tok):
+    code = 0
+    for i, b in enumerate(tok):
+        code += (b - 48) * _POW9[i]
+    return code
+
 def _build_dist():
-    """BFS from the goal over all 181,440 reachable boards (~0.3s)."""
-    dist = {_GOAL: 0}
-    queue = deque([(_GOAL, 8)])
+    """BFS from the goal over all 181,440 reachable boards (~0.3s).
+    States packed as base-9 ints (digit i = tile at cell i)."""
+    goal_int = 0
+    for i, b in enumerate(_GOAL):
+        goal_int += b * _POW9[i]
+    dist = {goal_int: 0}
+    queue = deque([(goal_int, 8)])
     while queue:
         state, zero = queue.popleft()
         d = dist[state] + 1
+        z_digit = (state // _POW9[zero]) % 9
         for nb in _NEIGH[zero]:
-            lst = bytearray(state)
-            lst[zero], lst[nb] = lst[nb], lst[zero]
-            nxt = bytes(lst)
+            n_digit = (state // _POW9[nb]) % 9
+            nxt = state + (n_digit - z_digit) * _POW9[zero] + (z_digit - n_digit) * _POW9[nb]
             if nxt not in dist:
                 dist[nxt] = d
                 queue.append((nxt, nb))
@@ -42,9 +54,7 @@ def main():
             if len(tok) != 9:
                 append("-1")
                 continue
-            # tok is bytes of ASCII digits; map '0'..'8' to ints 0..8.
-            board = bytes(b - 48 for b in tok)
-            append(str(dist[board]) if board in dist else "-1")
+            append(str(dist.get(_pack(tok), -1)))
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / (in_path.stem + ".out")).write_text("\n".join(out) + "\n")
 
