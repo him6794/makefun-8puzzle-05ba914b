@@ -10,9 +10,9 @@ def _load():
 _TABLE, _PREFIX = _load()
 _FACT = (1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880)
 def _rank_answer(tok: bytes):
-    r = _PREFIX[((tok[0]-48)*729 + (tok[1]-48)*81 + (tok[2]-48)*9 + (tok[3]-48))]
-    used = (1 << (tok[0]-48)) | (1 << (tok[1]-48)) | (1 << (tok[2]-48)) | (1 << (tok[3]-48))
-    for i in range(4, 9):
+    r = _PREFIX[((((tok[0]-48)*9 + (tok[1]-48))*9 + (tok[2]-48))*9 + (tok[3]-48))*9 + (tok[4]-48)]
+    used = (1 << (tok[0]-48)) | (1 << (tok[1]-48)) | (1 << (tok[2]-48)) | (1 << (tok[3]-48)) | (1 << (tok[4]-48))
+    for i in range(5, 9):
         d = tok[i] - 48
         avail = (~used) & 0x1FF
         r += (avail & ((1 << d) - 1)).bit_count() * _FACT[8 - i]
