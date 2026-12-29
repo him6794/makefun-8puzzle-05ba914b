@@ -35,15 +35,16 @@ def main():
             if len(tok) != 9:
                 append("-1")
                 continue
-            r = PREFIX[((((tok[0]-48)*9 + (tok[1]-48))*9 + (tok[2]-48))*9 + (tok[3]-48))*9 + (tok[4]-48)]
-            _m5 = (1 << (tok[0]-48)) | (1 << (tok[1]-48)) | (1 << (tok[2]-48)) | (1 << (tok[3]-48)) | (1 << (tok[4]-48))
-            _m4 = (1 << (tok[5]-48)) | (1 << (tok[6]-48)) | (1 << (tok[7]-48)) | (1 << (tok[8]-48))
+            d0 = tok[0]-48; d1 = tok[1]-48; d2 = tok[2]-48; d3 = tok[3]-48; d4 = tok[4]-48
+            d5 = tok[5]-48; d6 = tok[6]-48; d7 = tok[7]-48; d8 = tok[8]-48
+            r = PREFIX[((((d0*9 + d1)*9 + d2)*9 + d3)*9 + d4)]
+            _m5 = (1 << d0) | (1 << d1) | (1 << d2) | (1 << d3) | (1 << d4)
+            _m4 = (1 << d5) | (1 << d6) | (1 << d7) | (1 << d8)
             if (_m5 | _m4) == 0x1FF:
-                r += SUFFIX[((tok[5]-48)*729 + (tok[6]-48)*81 + (tok[7]-48)*9 + (tok[8]-48))]
+                r += SUFFIX[(d5*729 + d6*81 + d7*9 + d8)]
             else:
                 used = _m5
-                for i in range(5, 9):
-                    d = tok[i] - 48
+                for i, d in enumerate((d5, d6, d7, d8), 5):
                     r += bc((~used) & 0x1FF & ((1 << d) - 1)) * FACT[8 - i]
                     used |= 1 << d
             v = TABLE[r]
